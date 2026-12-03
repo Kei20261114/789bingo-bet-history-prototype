@@ -66,7 +66,8 @@
 .tb.Bet{background:#E5484D}.tb.Payout{background:#00A37A}
 
 html,body{margin:0;height:100%}
-body.page{background:#1F2329;display:flex;align-items:center;justify-content:center;gap:48px;font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;min-height:100vh}
+body.page{background:#1F2329;display:flex;align-items:center;justify-content:center;gap:48px;font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;height:100vh;overflow:hidden}
+.phone{transform-origin:center center;flex:none}
 .side{color:#D1D5DB;max-width:300px;font-size:14px;line-height:1.7}
 .side h1{color:#fff;font-size:22px;margin-bottom:12px}
 .side li{margin-left:18px}
@@ -82,7 +83,7 @@ body.page{background:#1F2329;display:flex;align-items:center;justify-content:cen
 .toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(31,35,41,.92);color:#fff;font-size:13px;padding:9px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;z-index:20}
 .toast.show{opacity:1}
 .nav .bk{padding:6px}
-@media (max-width:820px){.side{display:none} body.page{background:#F3F4F6} .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}}
+@media (max-width:700px){.side{display:none} body.page{background:#F3F4F6;height:100dvh} .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}}
 </style></head>
 <body class="page">
 <div class="side">
@@ -102,6 +103,9 @@ body.page{background:#1F2329;display:flex;align-items:center;justify-content:cen
 <div class="toast" id="toast"></div>
 </div>
 <script>
+const ph=document.querySelector('.phone');
+function fit(){ ph.style.transform = innerWidth>700 ? 'scale('+Math.min(1,(innerHeight-48)/864)+')' : ''; }
+addEventListener('resize',fit); fit();
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let back='list';
 function show(id){ $$('.screen').forEach(e=>e.classList.toggle('on',e.id===id)); $('#'+id).scrollTop=0; }
