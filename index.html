@@ -353,7 +353,7 @@ document.addEventListener('click',closeDD);
 function renderOV(root,s){
   const rows=OV.filter(o=>inRange(o.d,s)&&(s.f==='all'||o.ty===s.f));
   const sum=t=>rows.filter(r=>r.ty===t).reduce((a,r)=>a+r.a,0);
-  let h=`<div class="rsum"><span class="tag-n">新增：区间合计</span><div>充值<b>${fmt(sum('deposit'))}</b></div><div>提现<b>${fmt(sum('withdraw'))}</b></div><div>奖金<b>${fmt(sum('bonus'))}</b></div><div>红包<b>${fmt(sum('angpao'))}</b></div></div>`;
+  let h=`<div class="rsum"><div>充值<b>${fmt(sum('deposit'))}</b></div><div>提现<b>${fmt(sum('withdraw'))}</b></div><div>奖金<b>${fmt(sum('bonus'))}</b></div><div>红包<b>${fmt(sum('angpao'))}</b></div></div>`;
   if(!rows.length)h+='<div class="empty-list">暂无记录</div>';
   groupBy(rows).forEach(([d,list])=>{
     const ds=t=>{const v=list.filter(r=>r.ty===t).reduce((a,r)=>a+r.a,0);return +v.toFixed(2)};
@@ -370,7 +370,7 @@ function renderOV(root,s){
 function renderTX(root,s){
   const rows=TX.filter(o=>inRange(o.d,s)&&(s.f==='all'||o.ty===s.f));
   const out=rows.filter(r=>r.a<0).reduce((a,r)=>a+r.a,0), inc=rows.filter(r=>r.a>0).reduce((a,r)=>a+r.a,0);
-  let h=`<div class="rsum"><span class="tag-n">新增：区间合计</span><div>支出<b class="loss">${fmt(out)}</b></div><div>收入<b class="win">+${fmt(inc)}</b></div><div>净额<b class="${cls(out+inc)}">${sign(out+inc)}</b></div></div>`;
+  let h=`<div class="rsum"><span class="tag-n">新增合计行</span><div>支出<b class="loss">${fmt(out)}</b></div><div>收入<b class="win">+${fmt(inc)}</b></div><div>净额<b class="${cls(out+inc)}">${sign(out+inc)}</b></div></div>`;
   if(!rows.length)h+='<div class="empty-list">暂无记录</div>';
   groupBy(rows).forEach(([d,list])=>{
     h+=`<div class="dt">${dlabel(d)}</div><div class="tb"><div class="tr th"><span style="width:19%">时间</span><span style="width:29%">类型</span><span style="width:22%">金额</span><span style="width:23%">余额</span><span style="width:7%"></span></div>`;
