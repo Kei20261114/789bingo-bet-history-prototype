@@ -57,7 +57,11 @@ body{background:#1F2329;display:flex;align-items:center;justify-content:center;h
 .dt{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:16px;margin:18px 0 8px;color:#2A2D30}
 .dt:before,.dt:after{content:'';width:62px;height:1px;background:linear-gradient(90deg,transparent,#B7BCC1)}
 .dt:after{transform:scaleX(-1)}
-.sub{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin:0 1px 7px}.sub b{color:var(--g);font-weight:700}
+.sub{display:grid;grid-template-columns:1fr 1fr;row-gap:5px;font-size:12.5px;font-weight:700;margin:0 1px 8px}
+.sub div{display:flex;justify-content:space-between;align-items:center;min-width:0;white-space:nowrap}
+.sub div:nth-child(odd){padding-right:10px;border-right:1px solid var(--bd)}.sub div:nth-child(even){padding-left:10px}
+.sub b{color:var(--g);font-weight:700}
+.nt{white-space:nowrap}
 .tb{border:1px solid var(--g);border-radius:12px;overflow:hidden}
 .tr{display:flex;align-items:stretch;min-height:44px;cursor:pointer}
 .tr>span{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13.5px;border-right:1px solid #DCEFE6;padding:4px 2px;line-height:1.2}
@@ -619,7 +623,7 @@ const TBC='';
 
 /* ---------------- navigation ---------------- */
 const stack=['account'];
-function show(id){$$('.screen').forEach(e=>e.classList.toggle('on',e.id===id));$('#'+id).scrollTop=0;closeDD();
+function show(id){$$('.screen').forEach(e=>e.classList.toggle('on',e.id===id));$('#'+id).scrollTop=0;closeDD();if(id==='overview')fitNums();
   if(window.O&&O.sync)O.sync(id)}
 function go(id){stack.push(id);render(id);show(id)}
 function back(){if(stack.length>1){stack.pop();const id=stack[stack.length-1];render(id);show(id)}}
@@ -648,6 +652,15 @@ $$('[data-asel]').forEach(el=>el.onclick=()=>{
 });
 
 /* ---------------- overview ---------------- */
+// amounts are always shown in full: when one is too long, shrink its group (day summary / table column), min 10px
+function fitNums(){
+  const root=$('#overview');if(!root.offsetWidth)return;
+  const run=(els,avail)=>{els.forEach(e=>e.style.fontSize='');if(!els.length)return;
+    const k=Math.min(...els.map(e=>avail(e)/(e.offsetWidth+1)));
+    if(k<1){const z=Math.max(10,Math.floor(parseFloat(getComputedStyle(els[0]).fontSize)*k*10)/10);els.forEach(e=>e.style.fontSize=z+'px')}};
+  $$('.sub',root).forEach(g=>run($$('b',g),e=>{const p=e.parentElement;return p.clientWidth-10-p.firstElementChild.offsetWidth-6}));
+  $$('.tb',root).forEach(g=>['a','b'].forEach(c=>run($$(`.nt[data-c="${c}"]`,g),e=>e.parentElement.clientWidth-4)));
+}
 function renderOV(root,s){
   const rows=OVL.filter(o=>inRange(o.d,s)&&(s.f==='all'||o.ty===s.f));
   const sum=t=>rows.filter(r=>r.ty===t&&r.st!=='fail').reduce((a,r)=>a+r.a,0);
@@ -655,14 +668,15 @@ function renderOV(root,s){
   if(!rows.length)h+='<div class="empty-list">No records</div>';
   groupBy(rows).forEach(([d,list])=>{
     const ds=t=>{const v=list.filter(r=>r.ty===t&&r.st!=='fail').reduce((a,r)=>a+r.a,0);return +v.toFixed(2)};
-    h+=`<div class="dt">${dlabel(d)}</div><div class="sub"><span>Deposit: <b>${ds('deposit')}</b></span><span>Withdraw: <b>${ds('withdraw')}</b></span><span>Bonus: <b>${ds('bonus')}</b></span><span>Angpao: <b>${ds('angpao')}</b></span></div>
-    <div class="tb"><div class="tr th"><span style="width:20%">Time</span><span style="width:24%">Type</span><span style="width:18%">Amount</span><span style="width:18%">Balance</span><span style="width:20%">Status</span></div>`;
-    list.forEach((r,i)=>{const a=famt(r);h+=`<div class="tr" data-i="${OV.indexOf(r)}"><span style="width:20%;font-size:12.5px">${t12(r.t)}</span><span style="width:24%;font-size:12.5px">${r.ty==='bonus'&&r.promo?r.promo:TYPE_CN[r.ty]}</span><span style="width:18%" class="${cls(a)}">${sign(a)}</span><span style="width:18%">${fmt(r.bal)}</span>${r.st==='fail'?'<span style="width:20%;color:var(--loss)" class="st">Failed</span>':r.st==='proc'?'<span style="width:20%;color:#E07A12" class="st">Pending</span>':'<span style="width:20%" class="st">Success</span>'}</div>`});
+    h+=`<div class="dt">${dlabel(d)}</div><div class="sub">${['deposit','withdraw','bonus','angpao'].map(t=>`<div><span>${TYPE_CN[t]}</span><b>₱${fmtc(ds(t))}</b></div>`).join('')}</div>
+    <div class="tb"><div class="tr th"><span style="width:14%">Time</span><span style="width:19%">Type</span><span style="width:25%">Amount</span><span style="width:22%">Balance</span><span style="width:20%">Status</span></div>`;
+    list.forEach((r,i)=>{const a=famt(r);h+=`<div class="tr" data-i="${OV.indexOf(r)}"><span style="width:14%;font-size:12px">${t12(r.t).replace(' ','<br>')}</span><span style="width:19%;font-size:12.5px">${r.ty==='bonus'&&r.promo?r.promo:TYPE_CN[r.ty]}</span><span style="width:25%" class="${cls(a)}"><span class="nt" data-c="a">${a<0?'-':'+'}₱${fmtc(Math.abs(a))}</span></span><span style="width:22%"><span class="nt" data-c="b">${fmtc(r.bal)}</span></span>${r.st==='fail'?'<span style="width:20%;font-size:12.5px;color:var(--loss)" class="st">Failed</span>':r.st==='proc'?'<span style="width:20%;font-size:12.5px;color:#E07A12" class="st">Pending</span>':'<span style="width:20%;font-size:12.5px" class="st">Success</span>'}</div>`});
     h+='</div>';
   });
   if(rows.length)h+='<div class="end">No more data</div>';
   $('.list',root).innerHTML=h;
   $$('.tr[data-i]',root).forEach(e=>e.onclick=()=>detailModal(OV[+e.dataset.i]));
+  fitNums();
 }
 /* ---------------- transactions ---------------- */
 function renderTX(root,s){
@@ -938,7 +952,7 @@ const ph=$('#stage');
 function fit(){ph.style.transform=innerWidth>700?'scale('+Math.min(1,(innerHeight-40)/(864+44),(innerWidth-40)/(390*2+48+20))+')':''}
 $('#bbtn').onclick=()=>{document.body.classList.toggle('showbefore');$('#bbtn').textContent=document.body.classList.contains('showbefore')?'After':'Before'};
 show('account');
-addEventListener('resize',fit);fit();
+addEventListener('resize',()=>{fit();fitNums()});fit();
 ['overview','txn','bets'].forEach(render);
 </script>
 </body>
