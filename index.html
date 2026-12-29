@@ -702,7 +702,7 @@ function detailRows(r){
   const o=r.bet?null:(r.src||r),a=r.bet?r.a:famt(o),rf=o&&o.rf;
   const rows=[['Order No:',`${r.no}<span class="cp" data-copy="${r.no}"></span>`],['Time:',`${usd(r.d)} ${t12(r.t)}`]];
   if(r.bet){
-    rows.push(['Type:',TYPE_CN[r.ty]],['Amount:',`<span class="${cls(r.a)}">${sign(r.a)}</span>`],['Balance:',fmt(r.bal)]);
+    rows.push(['Type:',TYPE_CN[r.ty]],['Provider:',r.bet.v],['Game:',r.bet.g],['Amount:',`<span class="${cls(r.a)}">${sign(r.a)}</span>`],['Balance:',fmt(r.bal)]);
     if((r.bet.k==='bac'||r.bet.k==='tongits')&&r.bet.result)rows.push(['Card Result:',miniRes(r.bet)]);
     return rows;
   }
